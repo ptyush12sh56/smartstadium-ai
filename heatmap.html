@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartStadium AI – Crowd Heatmap</title>
+  <meta name="description" content="Real-time crowd density heatmap showing zone-by-zone occupancy across the stadium." />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon"><span class="material-symbols-outlined">stadium</span></div>
+      <div>
+        <div class="sidebar-logo-text">SmartStadium AI</div>
+        <div class="sidebar-logo-sub">Event Experience Platform</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div>
+      <a href="index.html" class="nav-item" id="nav-portal">
+        <span class="nav-item-icon material-symbols-outlined">grid_view</span>
+        <span class="nav-item-label">Home Portal</span>
+      </a>
+      <a href="dashboard.html" class="nav-item" id="nav-home">
+        <span class="nav-item-icon material-symbols-outlined">dashboard</span>
+        <span class="nav-item-label">Overview</span>
+      </a>
+      <a href="heatmap.html" class="nav-item active">
+<span class="nav-item-icon material-symbols-outlined">thermostat</span><span class="nav-item-label">Crowd Heatmap</span></a>
+      <a href="navigation.html" class="nav-item"><span class="nav-item-icon material-symbols-outlined">map</span><span class="nav-item-label">Navigation</span></a>
+      <a href="food-queue.html" class="nav-item"><span class="nav-item-icon material-symbols-outlined">fastfood</span><span class="nav-item-label">Food Queues</span><span class="nav-item-badge">3</span></a>
+      <a href="event-updates.html" class="nav-item"><span class="nav-item-icon material-symbols-outlined">satellite_alt</span><span class="nav-item-label">Event Updates</span></a>
+      <div class="nav-section-title">Management</div>
+      <a href="admin.html" class="nav-item"><span class="nav-item-icon material-symbols-outlined">settings</span><span class="nav-item-label">Admin Dashboard</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-event-card">
+        <div class="sidebar-event-label">🔴 Live Event</div>
+        <div class="sidebar-event-name">IPL Final: MI vs CSK</div>
+        <div class="sidebar-event-live"><div class="live-dot"></div> Wankhede · Over 14.2</div>
+      </div>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <main class="main-content">
+    <div class="status-bar">
+      <div class="status-bar-item"><div class="status-indicator"></div> Heatmap updating every 5s</div>
+      <span class="status-bar-sep">|</span>
+      <div class="status-bar-item">🕐 <span id="liveClock">--:--:--</span></div>
+      <span class="status-bar-sep">|</span>
+      <div class="status-bar-item"><span class="material-symbols-outlined" style="font-size:16px;">satellite_alt</span> 62,420 Attendees · 83% Capacity</div>
+    </div>
+
+    <header class="navbar">
+      <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+      <h1 class="navbar-title">Crowd Density Heatmap</h1>
+      <div class="live-badge"><div class="live-dot"></div> LIVE</div>
+      <div class="navbar-actions">
+        <button class="navbar-btn" onclick="SS.toast('Heatmap data refreshed','success')"><span class="material-symbols-outlined">refresh</span></button>
+        <button class="navbar-btn" onclick="SS.toast('Snapshot saved','info')"><span class="material-symbols-outlined">photo_camera</span></button>
+        <div class="navbar-divider"></div>
+        <div class="navbar-user">
+          <div class="navbar-avatar">RM</div>
+          <div class="navbar-user-info"><div class="navbar-user-name">Rahul Mehta</div><div class="navbar-user-role">Stadium Manager</div></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- Alert -->
+      <div class="alert alert-danger mb-20 animate-fade-up pulse-alert">
+        <span class="alert-icon"><span class="material-symbols-outlined">warning</span></span>
+        <div>
+          <strong>Critical: Gate D Zone — 97% Capacity</strong><br/>
+          <span style="font-size:0.82rem">Immediate action required. North Stand overflow predicted in 8 minutes. Redirect attendees to Sections E & F.</span>
+        </div>
+        <button class="btn btn-danger btn-sm" style="margin-left:auto; flex-shrink:0" onclick="SS.toast('Redirect alert sent to attendees in Gate D zone','success')">Send Alert</button>
+      </div>
+
+      <!-- Controls -->
+      <div class="card mb-20 animate-fade-up">
+        <div class="card-body" style="padding:14px 20px; display:flex; align-items:center; gap:16px; flex-wrap:wrap">
+          <div class="filter-group" id="dimensionControls">
+            <button class="filter-tag active" data-dim="2d" onclick="setDimension('2d', this)">2D Map</button>
+            <button class="filter-tag" data-dim="3d" onclick="setDimension('3d', this)">3D Model</button>
+          </div>
+          <div class="divider" style="height:28px; width:1px; margin:0; background:var(--divider)"></div>
+          <div class="filter-group" id="viewControls">
+            <button class="filter-tag active" data-view="density" onclick="setView('density', this)">Density</button>
+            <button class="filter-tag" data-view="movement" onclick="setView('movement', this)">Movement</button>
+            <button class="filter-tag" data-view="temperature" onclick="setView('temperature', this)">Temp Map</button>
+          </div>
+          <div class="divider" style="height:28px; width:1px; margin:0"></div>
+          <div class="filter-group">
+            <button class="filter-tag active">All Zones</button>
+            <button class="filter-tag" onclick="SS.toast('Filtered to stands only','info')">Stands</button>
+            <button class="filter-tag" onclick="SS.toast('Filtered to concourses','info')">Concourses</button>
+            <button class="filter-tag" onclick="SS.toast('Filtered to exits','info')">Exits</button>
+          </div>
+          <div style="margin-left:auto; display:flex; gap:8px; align-items:center">
+            <span class="text-xs text-muted">Auto-refresh:</span>
+            <div class="toggle-wrap" onclick="toggleRefresh(this)">
+              <div class="toggle-track on" id="refreshToggle"><div class="toggle-thumb"></div></div>
+              <span class="toggle-label" id="refreshLabel">On</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-grid grid-2-1">
+
+        <!-- Heatmap Canvas -->
+        <div class="flex flex-col gap-20">
+          <div class="card animate-fade-up">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Stadium Crowd Density</div>
+                <div class="card-subtitle">Real-time zone occupancy overlay</div>
+              </div>
+              <div class="flex gap-8 items-center">
+                <span class="badge badge-danger">3 Critical</span>
+                <span class="badge badge-warning">2 High</span>
+              </div>
+            </div>
+            <div class="card-body" style="padding:12px 20px 0">
+              <div class="heatmap-canvas-wrapper" style="position:relative">
+                <canvas id="heatmapCanvas" width="800" height="560"></canvas>
+                <div id="threejs-container" style="position:absolute; top:0; left:0; width:100%; height:100%; display:none; background:transparent;"></div>
+                <div class="heatmap-legend" style="padding:10px 16px; position:absolute; bottom:10px; right:12px; z-index:10; background:rgba(255,255,255,0.8); backdrop-filter:blur(4px); border-radius:8px;">
+                  <span class="legend-label">Low</span>
+                  <div class="legend-bar"></div>
+                  <span class="legend-label">Critical</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer" style="display:flex; justify-content:space-between; align-items:center">
+              <span class="text-xs text-muted spinning"><span class="material-symbols-outlined" style="font-size:14px;">refresh</span></span>
+              <span class="text-xs text-muted">Last updated: <span id="lastUpdated">just now</span></span>
+              <span class="badge badge-primary">Confidence: 94%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Zone Table -->
+        <div class="flex flex-col gap-20">
+          <div class="card animate-fade-up">
+            <div class="card-header">
+              <div class="card-title">Zone Breakdown</div>
+              <span class="badge badge-info">12 zones</span>
+            </div>
+            <div class="card-body" style="padding-top:8px" id="zoneTable">
+              <!-- JS renders -->
+            </div>
+          </div>
+
+          <div class="card animate-fade-up">
+            <div class="card-header">
+              <div class="card-title">⚡ AI Predictions</div>
+              <span class="badge badge-purple">Vertex AI</span>
+            </div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:10px">
+              <div class="alert alert-danger">
+                <span class="alert-icon"><span class="material-symbols-outlined" style="font-size:18px;">error</span></span>
+                <div><strong>Gate D</strong> will hit 100% in ~8 min</div>
+              </div>
+              <div class="alert alert-warning">
+                <span class="alert-icon"><span class="material-symbols-outlined" style="font-size:18px;">trending_up</span></span>
+                <div><strong>South Stand</strong> crowd surge expected at over 16</div>
+              </div>
+              <div class="alert alert-info">
+                <span class="alert-icon"><span class="material-symbols-outlined" style="font-size:18px;">lightbulb</span></span>
+                <div>Redirect <strong>Gate F</strong> traffic — currently at 38% capacity</div>
+              </div>
+              <div class="alert alert-success">
+                <span class="alert-icon"><span class="material-symbols-outlined" style="font-size:18px;">check_circle</span></span>
+                <div><strong>East Stand</strong> flow normalized after concessions</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card animate-fade-up">
+            <div class="card-header">
+              <div class="card-title">📊 Throughput</div>
+            </div>
+            <div class="card-body" style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+              <div class="kpi-mini" style="background:var(--primary-light); border-radius:var(--radius-md); padding:14px; text-align:center">
+                <div class="kpi-mini-val" style="color:var(--primary)" id="tpIn">2,840</div>
+                <div class="kpi-mini-label">Entries/min</div>
+              </div>
+              <div class="kpi-mini" style="background:#D1FAE5; border-radius:var(--radius-md); padding:14px; text-align:center">
+                <div class="kpi-mini-val" style="color:var(--success)" id="tpOut">430</div>
+                <div class="kpi-mini-label">Exits/min</div>
+              </div>
+              <div class="kpi-mini" style="background:#FEF3C7; border-radius:var(--radius-md); padding:14px; text-align:center">
+                <div class="kpi-mini-val" style="color:#B45309" id="tpPeak">11,200</div>
+                <div class="kpi-mini-label">Peak/hour</div>
+              </div>
+              <div class="kpi-mini" style="background:#FEE2E2; border-radius:var(--radius-md); padding:14px; text-align:center">
+                <div class="kpi-mini-val" style="color:var(--danger)" id="tpCritical">3</div>
+                <div class="kpi-mini-label">Critical Zones</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="js/main.js"></script>
+<script src="js/heatmap.js"></script>
+<script>
+  SS.init('liveClock');
+
+  function setDimension(dim, el) {
+    document.querySelectorAll('#dimensionControls .filter-tag').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    SS.toast(`Switched to ${dim.toUpperCase()} view`, 'info');
+    if(Heatmap.setDimension) Heatmap.setDimension(dim);
+  }
+
+  function setView(view, el) {
+    document.querySelectorAll('#viewControls .filter-tag').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    SS.toast(`Switched to ${view} view`, 'info');
+    Heatmap.redraw(view);
+  }
+
+  function toggleRefresh(el) {
+    const track = document.getElementById('refreshToggle');
+    const label = document.getElementById('refreshLabel');
+    const isOn = track.classList.toggle('on');
+    label.textContent = isOn ? 'On' : 'Off';
+    Heatmap.setAutoRefresh(isOn);
+    SS.toast(`Auto-refresh ${isOn ? 'enabled' : 'disabled'}`, 'info');
+  }
+
+  setInterval(() => {
+    ['tpIn', 'tpOut'].forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (el) {
+        const val = i === 0 ? SS.rand(2600, 3100) : SS.rand(380, 520);
+        el.textContent = val.toLocaleString();
+        el.classList.remove('value-update-animation');
+        void el.offsetWidth;
+        el.classList.add('value-update-animation');
+      }
+    });
+  }, 4000);
+</script>
+</body>
+</html>

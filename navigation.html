@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartStadium AI – Stadium Navigation</title>
+  <meta name="description" content="Interactive indoor stadium navigation with turn-by-turn directions to seats, food courts, washrooms, and gates." />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<div class="app-layout">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon"><span class="material-symbols-outlined">stadium</span></div>
+      <div><div class="sidebar-logo-text">SmartStadium AI</div><div class="sidebar-logo-sub">Event Experience Platform</div></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div>
+      <a href="index.html" class="nav-item" id="nav-portal">
+        <span class="nav-item-icon material-symbols-outlined">grid_view</span>
+        <span class="nav-item-label">Home Portal</span>
+      </a>
+      <a href="dashboard.html" class="nav-item" id="nav-home">
+        <span class="nav-item-icon material-symbols-outlined">dashboard</span>
+        <span class="nav-item-label">Overview</span>
+      </a>
+      <a href="heatmap.html" class="nav-item">
+<span class="nav-item-icon material-symbols-outlined">thermostat</span><span class="nav-item-label">Crowd Heatmap</span></a>
+      <a href="navigation.html" class="nav-item active"><span class="nav-item-icon material-symbols-outlined">map</span><span class="nav-item-label">Navigation</span></a>
+      <a href="food-queue.html" class="nav-item"><span class="nav-item-icon material-symbols-outlined">fastfood</span><span class="nav-item-label">Food Queues</span><span class="nav-item-badge">3</span></a>
+      <a href="event-updates.html" class="nav-item"><span class="nav-item-icon material-symbols-outlined">satellite_alt</span><span class="nav-item-label">Event Updates</span></a>
+      <div class="nav-section-title">Management</div>
+      <a href="admin.html" class="nav-item"><span class="nav-item-icon material-symbols-outlined">settings</span><span class="nav-item-label">Admin Dashboard</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-event-card">
+        <div class="sidebar-event-label">🔴 Live Event</div>
+        <div class="sidebar-event-name">IPL Final: MI vs CSK</div>
+        <div class="sidebar-event-live"><div class="live-dot"></div> Wankhede · Over 14.2</div>
+      </div>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <main class="main-content">
+    <div class="status-bar">
+      <div class="status-bar-item"><div class="status-indicator"></div> BLE Beacons Active</div>
+      <span class="status-bar-sep">|</span>
+      <div class="status-bar-item"><span class="material-symbols-outlined" style="font-size:16px;">location_on</span> Your location: Section B4, Row 12</div>
+      <span class="status-bar-sep">|</span>
+      <div class="status-bar-item">🕐 <span id="liveClock">--:--:--</span></div>
+    </div>
+
+    <header class="navbar">
+      <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+      <h1 class="navbar-title">Stadium Navigation</h1>
+      <div class="navbar-actions">
+        <button class="navbar-btn" onclick="NavPage.clearRoute()"><span class="material-symbols-outlined">delete</span></button>
+        <button class="navbar-btn" onclick="SS.toast('Sharing location…','info')"><span class="material-symbols-outlined">share</span></button>
+        <div class="navbar-divider"></div>
+        <div class="navbar-user">
+          <div class="navbar-avatar">RM</div>
+          <div class="navbar-user-info"><div class="navbar-user-name">Rahul Mehta</div><div class="navbar-user-role">Stadium Manager</div></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- Filter bar -->
+      <div class="card mb-20 animate-fade-up">
+        <div class="card-body" style="padding:12px 20px">
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap">
+            <span class="text-sm font-semibold text-secondary">Show:</span>
+            <div class="filter-group" id="navFilters">
+              <button class="filter-tag active" onclick="NavPage.filterCategory('all',this)">All</button>
+              <button class="filter-tag" onclick="NavPage.filterCategory('food',this)"><span class="material-symbols-outlined" style="font-size:16px;vertical-align:text-bottom;">fastfood</span> Food</button>
+              <button class="filter-tag" onclick="NavPage.filterCategory('washroom',this)"><span class="material-symbols-outlined" style="font-size:16px;vertical-align:text-bottom;">wc</span> Washrooms</button>
+              <button class="filter-tag" onclick="NavPage.filterCategory('gate',this)"><span class="material-symbols-outlined" style="font-size:16px;vertical-align:text-bottom;">meeting_room</span> Gates</button>
+              <button class="filter-tag" onclick="NavPage.filterCategory('firstaid',this)"><span class="material-symbols-outlined" style="font-size:16px;vertical-align:text-bottom;">add</span> First Aid</button>
+              <button class="filter-tag" onclick="NavPage.filterCategory('exit',this)"><span class="material-symbols-outlined" style="font-size:16px;vertical-align:text-bottom;">warning</span> Emergency</button>
+            </div>
+            <div style="margin-left:auto; display:flex; gap:8px">
+              <button class="btn btn-secondary btn-sm" onclick="NavPage.toggleAccessible()"><span class="material-symbols-outlined" style="font-size:16px;">accessible</span> Accessible Route</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-page-layout">
+
+        <!-- Map -->
+        <div class="flex flex-col gap-20">
+          <div class="map-wrapper animate-scale">
+            <div class="map-toolbar">
+              <span class="text-sm font-semibold text-secondary">Interactive Stadium Map</span>
+              <span class="badge badge-success" style="margin-left:auto"><span class="material-symbols-outlined" style="font-size:14px;">location_on</span> Location Active</span>
+              <button class="btn btn-secondary btn-sm" onclick="NavPage.zoomIn()">＋</button>
+              <button class="btn btn-secondary btn-sm" onclick="NavPage.zoomOut()">－</button>
+              <button class="btn btn-secondary btn-sm" onclick="NavPage.resetZoom()">⊙ Reset</button>
+            </div>
+            <div style="overflow:hidden; position:relative">
+              <svg id="stadiumSvg" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"
+                   style="cursor:pointer; background:#F1F5F9; transition:transform 0.3s ease">
+
+                <!-- Outer boundary -->
+                <ellipse cx="400" cy="300" rx="378" ry="278" fill="#E8EDF5" stroke="#94A3B8" stroke-width="2"/>
+
+                <!-- Stands -->
+                <path d="M 200,78 Q 400,42 600,78 L 560,148 Q 400,118 240,148 Z" fill="#BFDBFE" stroke="#93C5FD" stroke-width="1.5" class="stand-zone" data-zone="north-stand"/>
+                <path d="M 200,522 Q 400,558 600,522 L 560,452 Q 400,482 240,452 Z" fill="#BFDBFE" stroke="#93C5FD" stroke-width="1.5" class="stand-zone" data-zone="south-stand"/>
+                <path d="M 698,148 Q 760,300 698,452 L 628,422 Q 680,300 628,178 Z" fill="#BFDBFE" stroke="#93C5FD" stroke-width="1.5" class="stand-zone" data-zone="east-stand"/>
+                <path d="M 102,148 Q 40,300 102,452 L 172,422 Q 120,300 172,178 Z" fill="#BFDBFE" stroke="#93C5FD" stroke-width="1.5" class="stand-zone" data-zone="west-stand"/>
+
+                <!-- Corners -->
+                <path d="M 560,148 Q 628,178 628,178 L 600,78 Z" fill="#D1D5DB" stroke="#93C5FD" stroke-width="1"/>
+                <path d="M 560,452 Q 628,422 628,422 L 600,522 Z" fill="#D1D5DB" stroke="#93C5FD" stroke-width="1"/>
+                <path d="M 240,148 Q 172,178 172,178 L 200,78 Z" fill="#D1D5DB" stroke="#93C5FD" stroke-width="1"/>
+                <path d="M 240,452 Q 172,422 172,422 L 200,522 Z" fill="#D1D5DB" stroke="#93C5FD" stroke-width="1"/>
+
+                <!-- Field -->
+                <ellipse cx="400" cy="300" rx="200" ry="150" fill="#4ADE80"/>
+                <ellipse cx="400" cy="300" rx="200" ry="150" fill="none" stroke="#22C55E" stroke-width="2"/>
+                <ellipse cx="400" cy="300" rx="100" ry="80" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" stroke-dasharray="6,5"/>
+
+                <!-- Pitch -->
+                <rect x="378" y="220" width="44" height="160" rx="4" fill="#D4A76A"/>
+                <line x1="378" y1="252" x2="422" y2="252" stroke="white" stroke-width="2"/>
+                <line x1="378" y1="348" x2="422" y2="348" stroke="white" stroke-width="2"/>
+
+                <!-- Route path (hidden by default) -->
+                <path id="routePath" d="" fill="none" stroke="#4F46E5" stroke-width="4"
+                      stroke-dasharray="12,8" stroke-linecap="round" opacity="0"
+                      style="transition:opacity 0.4s"/>
+                <circle id="userDot" cx="400" cy="300" r="8" fill="#4F46E5" stroke="white" stroke-width="2" opacity="1">
+                  <animate attributeName="r" values="8;12;8" dur="2s" repeatCount="indefinite"/>
+                  <animate attributeName="opacity" values="1;0.5;1" dur="2s" repeatCount="indefinite"/>
+                </circle>
+
+                <!-- Gate markers -->
+                <g id="gateMarkers">
+                  <g class="nav-marker gate-marker" data-id="gate-a" onclick="NavPage.selectDest('gate-a')">
+                    <rect x="386" y="28" width="28" height="22" rx="5" fill="#4F46E5"/>
+                    <text x="400" y="43" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Inter">A</text>
+                  </g>
+                  <g class="nav-marker gate-marker" data-id="gate-b" onclick="NavPage.selectDest('gate-b')">
+                    <rect x="574" y="82" width="28" height="22" rx="5" fill="#4F46E5"/>
+                    <text x="588" y="97" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Inter">B</text>
+                  </g>
+                  <g class="nav-marker gate-marker" data-id="gate-c" onclick="NavPage.selectDest('gate-c')">
+                    <rect x="742" y="288" width="28" height="22" rx="5" fill="#4F46E5"/>
+                    <text x="756" y="303" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Inter">C</text>
+                  </g>
+                  <g class="nav-marker gate-marker" data-id="gate-d" onclick="NavPage.selectDest('gate-d')">
+                    <rect x="574" y="494" width="28" height="22" rx="5" fill="#EF4444"/>
+                    <text x="588" y="509" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Inter">D</text>
+                    <circle cx="596" cy="85" r="6" fill="#EF4444" opacity="0.4">
+                      <animate attributeName="r" values="6;12;6" dur="1.5s" repeatCount="indefinite"/>
+                      <animate attributeName="opacity" values="0.4;0;0.4" dur="1.5s" repeatCount="indefinite"/>
+                    </circle>
+                  </g>
+                  <g class="nav-marker gate-marker" data-id="gate-e" onclick="NavPage.selectDest('gate-e')">
+                    <rect x="386" y="548" width="28" height="22" rx="5" fill="#4F46E5"/>
+                    <text x="400" y="563" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Inter">E</text>
+                  </g>
+                  <g class="nav-marker gate-marker" data-id="gate-f" onclick="NavPage.selectDest('gate-f')">
+                    <rect x="198" y="494" width="28" height="22" rx="5" fill="#4F46E5"/>
+                    <text x="212" y="509" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Inter">F</text>
+                  </g>
+                  <g class="nav-marker gate-marker" data-id="gate-g" onclick="NavPage.selectDest('gate-g')">
+                    <rect x="28" y="288" width="28" height="22" rx="5" fill="#4F46E5"/>
+                    <text x="42" y="303" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Inter">G</text>
+                  </g>
+                  <g class="nav-marker gate-marker" data-id="gate-h" onclick="NavPage.selectDest('gate-h')">
+                    <rect x="198" y="82" width="28" height="22" rx="5" fill="#4F46E5"/>
+                    <text x="212" y="97" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Inter">H</text>
+                  </g>
+                </g>
+
+                <!-- Food courts -->
+                <g id="foodMarkers">
+                  <g class="nav-marker food-marker" data-id="food-1" onclick="NavPage.selectDest('food-1')">
+                    <circle cx="297" cy="215" r="16" fill="#F59E0B" stroke="white" stroke-width="2"/>
+                    <text x="297" y="221" text-anchor="middle" font-size="16" font-family="'Material Symbols Outlined'" fill="white">fastfood</text>
+                  </g>
+                  <g class="nav-marker food-marker" data-id="food-2" onclick="NavPage.selectDest('food-2')">
+                    <circle cx="503" cy="215" r="16" fill="#F59E0B" stroke="white" stroke-width="2"/>
+                    <text x="503" y="221" text-anchor="middle" font-size="16" font-family="'Material Symbols Outlined'" fill="white">local_pizza</text>
+                  </g>
+                  <g class="nav-marker food-marker" data-id="food-3" onclick="NavPage.selectDest('food-3')">
+                    <circle cx="297" cy="385" r="16" fill="#F59E0B" stroke="white" stroke-width="2"/>
+                    <text x="297" y="391" text-anchor="middle" font-size="16" font-family="'Material Symbols Outlined'" fill="white">local_cafe</text>
+                  </g>
+                  <g class="nav-marker food-marker" data-id="food-4" onclick="NavPage.selectDest('food-4')">
+                    <circle cx="503" cy="385" r="16" fill="#F59E0B" stroke="white" stroke-width="2"/>
+                    <text x="503" y="391" text-anchor="middle" font-size="16" font-family="'Material Symbols Outlined'" fill="white">tapas</text>
+                  </g>
+                </g>
+
+                <!-- Washrooms -->
+                <g id="washroomMarkers">
+                  <g class="nav-marker washroom-marker" data-id="wc-1" onclick="NavPage.selectDest('wc-1')">
+                    <circle cx="178" cy="248" r="14" fill="#0EA5E9" stroke="white" stroke-width="2"/>
+                    <text x="178" y="254" text-anchor="middle" font-size="14" font-family="'Material Symbols Outlined'" fill="white">wc</text>
+                  </g>
+                  <g class="nav-marker washroom-marker" data-id="wc-2" onclick="NavPage.selectDest('wc-2')">
+                    <circle cx="622" cy="352" r="14" fill="#0EA5E9" stroke="white" stroke-width="2"/>
+                    <text x="622" y="358" text-anchor="middle" font-size="14" font-family="'Material Symbols Outlined'" fill="white">wc</text>
+                  </g>
+                  <g class="nav-marker washroom-marker" data-id="wc-3" onclick="NavPage.selectDest('wc-3')">
+                    <circle cx="178" cy="352" r="14" fill="#0EA5E9" stroke="white" stroke-width="2"/>
+                    <text x="178" y="358" text-anchor="middle" font-size="14" font-family="'Material Symbols Outlined'" fill="white">wc</text>
+                  </g>
+                  <g class="nav-marker washroom-marker" data-id="wc-4" onclick="NavPage.selectDest('wc-4')">
+                    <circle cx="622" cy="248" r="14" fill="#0EA5E9" stroke="white" stroke-width="2"/>
+                    <text x="622" y="254" text-anchor="middle" font-size="14" font-family="'Material Symbols Outlined'" fill="white">wc</text>
+                  </g>
+                </g>
+
+                <!-- First Aid -->
+                <g class="nav-marker firstaid-marker" data-id="first-aid" onclick="NavPage.selectDest('first-aid')">
+                  <circle cx="400" cy="215" r="16" fill="#EF4444" stroke="white" stroke-width="2"/>
+                  <text x="400" y="221" text-anchor="middle" font-size="16" font-family="'Material Symbols Outlined'" fill="white">add</text>
+                </g>
+
+                <!-- Stand labels -->
+                <text x="400" y="112" text-anchor="middle" fill="#475569" font-size="12" font-weight="600" font-family="Inter">NORTH STAND</text>
+                <text x="400" y="496" text-anchor="middle" fill="#475569" font-size="12" font-weight="600" font-family="Inter">SOUTH STAND</text>
+                <text x="672" y="305" text-anchor="middle" fill="#475569" font-size="12" font-weight="600" font-family="Inter" transform="rotate(-90 672 305)">EAST STAND</text>
+                <text x="128" y="305" text-anchor="middle" fill="#475569" font-size="12" font-weight="600" font-family="Inter" transform="rotate(90 128 305)">WEST STAND</text>
+
+                <!-- You are here marker -->
+                <circle cx="400" cy="310" r="6" fill="#4F46E5" stroke="white" stroke-width="2"/>
+                <text x="400" y="330" text-anchor="middle" fill="#4F46E5" font-size="9" font-weight="700" font-family="Inter">YOU</text>
+              </svg>
+            </div>
+
+            <!-- Legend -->
+            <div class="map-legend">
+              <div class="map-legend-item"><div class="map-legend-dot" style="background:#4F46E5"></div>Gates</div>
+              <div class="map-legend-item"><div class="map-legend-dot" style="background:#F59E0B"></div>Food</div>
+              <div class="map-legend-item"><div class="map-legend-dot" style="background:#0EA5E9"></div>Washrooms</div>
+              <div class="map-legend-item"><div class="map-legend-dot" style="background:#EF4444"></div>First Aid</div>
+              <div class="map-legend-item"><div class="map-legend-dot" style="background:#4ADE80"></div>Playing Field</div>
+              <div class="map-legend-item" style="margin-left:auto"><span style="color:#4F46E5; font-size:0.74rem">📍 You are here</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar panel -->
+        <div class="flex flex-col gap-16">
+
+          <!-- Search -->
+          <div class="card animate-fade-up">
+            <div class="card-header">
+              <div class="card-title">🔍 Find Destination</div>
+            </div>
+            <div class="card-body">
+              <div class="venue-search">
+                <input type="text" id="destSearch" placeholder="Search: food, washroom, gate…" oninput="NavPage.search(this.value)" />
+                <span class="venue-search-icon"><span class="material-symbols-outlined">search</span></span>
+              </div>
+              <div class="dest-list" id="destList">
+                <!-- JS renders -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Directions -->
+          <div class="card animate-fade-up" id="directionsCard" style="display:none">
+            <div class="card-header">
+              <div class="card-title" style="display:flex;align-items:center;gap:6px;"><span class="material-symbols-outlined">explore</span> Directions</div>
+              <button class="btn btn-ghost btn-sm" onclick="NavPage.clearRoute()">✕ Clear</button>
+            </div>
+            <div class="card-body">
+              <div class="alert alert-info mb-12">
+                <span class="alert-icon"><span class="material-symbols-outlined">location_on</span></span>
+                <div id="directionSummary">Route ready</div>
+              </div>
+              <div id="directionSteps"></div>
+            </div>
+          </div>
+
+          <!-- Nearby Alerts -->
+          <div class="card animate-fade-up">
+            <div class="card-header">
+              <div class="card-title" style="display:flex;align-items:center;gap:6px;"><span class="material-symbols-outlined" style="color:var(--danger)">warning</span> Nearby Alerts</div>
+            </div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:8px">
+              <div class="alert alert-danger">
+                <span class="alert-icon"><span class="material-symbols-outlined">warning</span></span>
+                <div><strong>Gate D</strong> — Heavily congested<br/><span style="font-size:0.78rem">Use Gate E or F instead</span></div>
+              </div>
+              <div class="alert alert-warning">
+                <span class="alert-icon"><span class="material-symbols-outlined">wc</span></span>
+                <div><strong>West Washroom Block</strong> — 94% full<br/><span style="font-size:0.78rem">North block has shorter queue</span></div>
+              </div>
+              <div class="alert alert-success">
+                <span class="alert-icon"><span class="material-symbols-outlined">fastfood</span></span>
+                <div><strong>Food Court N</strong> — Low wait (3 min)<br/><span style="font-size:0.78rem">Gate A side, Level 1</span></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/main.js"></script>
+<script src="js/navigation.js"></script>
+<script>SS.init('liveClock');</script>
+</body>
+</html>

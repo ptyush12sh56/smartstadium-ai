@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartStadium AI – Welcome to the Future of Physical Events</title>
+  <meta name="description" content="AI-powered stadium experience platform. Navigate, order food, and monitor crowd density in real-time." />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    /* Inline specific tweaks for portal if needed */
+    body { background: #020617; overflow-x: hidden; }
+  </style>
+</head>
+<body>
+
+<div class="portal-wrapper">
+  <!-- Background Blobs -->
+  <div class="portal-bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="portal-nav">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon"><span class="material-symbols-outlined">stadium</span></div>
+      <div>
+        <div class="sidebar-logo-text" style="color:white; font-size:1.1rem">SmartStadium AI</div>
+        <div class="sidebar-logo-sub">Physical Experience Platform</div>
+      </div>
+    </div>
+    <div class="navbar-actions">
+      <div class="live-badge"><div class="live-dot"></div> IPL FINAL 2025: MI vs CSK</div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="portal-hero">
+    <div class="portal-hero-tag">Powered by Advanced AI</div>
+    <h1 class="portal-hero-title">Experience the Stadium<br/>Like Never Before.</h1>
+    <p class="portal-hero-subtitle">
+      Welcome to Wankhede Stadium. Use our AI-powered portal to navigate the venue, skip the queues, and stay updated with live crowd insights.
+    </p>
+
+    <!-- Portal Cards Grid -->
+    <div class="portal-grid">
+      
+      <!-- Card: Dashboard -->
+      <div class="portal-card" onclick="location.href='dashboard.html'">
+        <div class="portal-card-icon"><span class="material-symbols-outlined">dashboard</span></div>
+        <div class="portal-card-content">
+          <h3>Overview Dashboard</h3>
+          <p>Get a bird's eye view of the entire stadium operations and live attendance stats.</p>
+        </div>
+        <div class="portal-card-footer">Enter Dashboard <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span></div>
+      </div>
+
+      <!-- Card: Heatmap -->
+      <div class="portal-card" onclick="location.href='heatmap.html'">
+        <div class="portal-card-icon"><span class="material-symbols-outlined">thermostat</span></div>
+        <div class="portal-card-content">
+          <h3>Crowd Insights</h3>
+          <p>Real-time density heatmaps. Find the quietest zones and safest routes.</p>
+        </div>
+        <div class="portal-card-footer">View Heatmap <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span></div>
+      </div>
+
+      <!-- Card: Navigation -->
+      <div class="portal-card" onclick="location.href='navigation.html'">
+        <div class="portal-card-icon"><span class="material-symbols-outlined">map</span></div>
+        <div class="portal-card-content">
+          <h3>Smart Navigation</h3>
+          <p>Turn-by-turn directions to your seat, gates, washrooms, and more.</p>
+        </div>
+        <div class="portal-card-footer">Start Navigating <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span></div>
+      </div>
+
+      <!-- Card: Food -->
+      <div class="portal-card" onclick="location.href='food-queue.html'">
+        <div class="portal-card-icon"><span class="material-symbols-outlined">fastfood</span></div>
+        <div class="portal-card-content">
+          <h3>Food & Beverages</h3>
+          <p>Check live queue wait times at stalls and order directly from your seat.</p>
+        </div>
+        <div class="portal-card-footer">Skip the Wait <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span></div>
+      </div>
+
+      <!-- Card: Updates -->
+      <div class="portal-card" onclick="location.href='event-updates.html'">
+        <div class="portal-card-icon"><span class="material-symbols-outlined">satellite_alt</span></div>
+        <div class="portal-card-content">
+          <h3>Live Updates</h3>
+          <p>Stay in the loop with live scores, commentary, and emergency alerts.</p>
+        </div>
+        <div class="portal-card-footer">View Feed <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span></div>
+      </div>
+
+      <!-- Card: Admin -->
+      <div class="portal-card" onclick="location.href='admin.html'">
+        <div class="portal-card-icon"><span class="material-symbols-outlined">admin_panel_settings</span></div>
+        <div class="portal-card-content">
+          <h3>Admin Portal</h3>
+          <p>Security and management controls for stadium staff and operators.</p>
+        </div>
+        <div class="portal-card-footer">Staff Login <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="padding: 40px; text-align: center; border-top: 1px solid rgba(255,255,255,0.05); color: var(--text-muted); font-size: 0.85rem;">
+    &copy; 2025 SmartStadium AI. All rights reserved. <br/>Designed for Wankhede Stadium, Mumbai.
+  </footer>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+  // Add interactive hover effect tracking mouse position for individual cards
+  document.querySelectorAll('.portal-card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      card.style.setProperty('--mouse-x', x + '%');
+      card.style.setProperty('--mouse-y', y + '%');
+    });
+  });
+
+  SS.toast('Welcome to SmartStadium AI', 'success');
+</script>
+</body>
+</html>

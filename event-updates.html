@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartStadium AI – Event Updates</title>
+  <meta name="description" content="Live match scores, event timeline, AI-powered Q&A chatbot, and emergency alerts for stadium attendees." />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<div class="app-layout">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon"><span class="material-symbols-outlined">stadium</span></div>
+      <div><div class="sidebar-logo-text">SmartStadium AI</div><div class="sidebar-logo-sub">Event Experience Platform</div></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div>
+      <a href="index.html" class="nav-item" id="nav-portal">
+        <span class="nav-item-icon material-symbols-outlined">grid_view</span>
+        <span class="nav-item-label">Home Portal</span>
+      </a>
+      <a href="dashboard.html" class="nav-item" id="nav-home">
+        <span class="nav-item-icon material-symbols-outlined">dashboard</span>
+        <span class="nav-item-label">Overview</span>
+      </a>
+      <a href="heatmap.html" class="nav-item">
+<span class="nav-item-icon material-symbols-outlined">thermostat</span><span class="nav-item-label">Crowd Heatmap</span></a>
+      <a href="navigation.html" class="nav-item"><span class="nav-item-icon material-symbols-outlined">map</span><span class="nav-item-label">Navigation</span></a>
+      <a href="food-queue.html" class="nav-item"><span class="nav-item-icon material-symbols-outlined">fastfood</span><span class="nav-item-label">Food Queues</span><span class="nav-item-badge">3</span></a>
+      <a href="event-updates.html" class="nav-item active"><span class="nav-item-icon material-symbols-outlined">satellite_alt</span><span class="nav-item-label">Event Updates</span></a>
+      <div class="nav-section-title">Management</div>
+      <a href="admin.html" class="nav-item"><span class="nav-item-icon material-symbols-outlined">settings</span><span class="nav-item-label">Admin Dashboard</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-event-card">
+        <div class="sidebar-event-label">🔴 Live Event</div>
+        <div class="sidebar-event-name">IPL Final: MI vs CSK</div>
+        <div class="sidebar-event-live"><div class="live-dot"></div> Wankhede · Over 14.2</div>
+      </div>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <main class="main-content">
+    <div class="status-bar">
+      <div class="status-bar-item"><div class="status-indicator"></div> Live match feed active</div>
+      <span class="status-bar-sep">|</span>
+      <div class="status-bar-item"><span class="material-symbols-outlined" style="font-size:16px;">sports_cricket</span> MI Batting · Over 14.2</div>
+      <span class="status-bar-sep">|</span>
+      <div class="status-bar-item">🕐 <span id="liveClock">--:--:--</span></div>
+    </div>
+
+    <header class="navbar">
+      <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+      <h1 class="navbar-title">Event Updates</h1>
+      <div class="live-badge"><div class="live-dot"></div> LIVE</div>
+      <div class="navbar-actions">
+        <button class="navbar-btn" onclick="EventUpdates.toggleSound()" id="soundBtn" title="Sound"><span class="material-symbols-outlined">notifications</span></button>
+        <button class="navbar-btn" onclick="SS.toast('Feed shared to your device','info')"><span class="material-symbols-outlined">share</span></button>
+        <div class="navbar-divider"></div>
+        <div class="navbar-user">
+          <div class="navbar-avatar">RM</div>
+          <div class="navbar-user-info"><div class="navbar-user-name">Rahul Mehta</div><div class="navbar-user-role">Stadium Manager</div></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- Match Hero Card -->
+      <div class="event-hero animate-fade-up mb-20">
+        <div class="event-hero-content">
+          <div class="event-meta">
+            <span class="badge" style="background:rgba(239,68,68,0.25); color:#FCA5A5; font-size:0.72rem">
+              <div class="live-dot"></div> LIVE · OVER 14.2
+            </span>
+            <span class="badge" style="background:rgba(255,255,255,0.15); color:rgba(255,255,255,0.8)">IPL Final 2025</span>
+            <span class="badge" style="background:rgba(255,255,255,0.15); color:rgba(255,255,255,0.8)">🏆 Trophy Match</span>
+          </div>
+          <div class="event-title">Mumbai Indians vs Chennai Super Kings</div>
+          <div class="event-venue">📍 Wankhede Stadium, Mumbai · 19 April 2025 · 19:30 IST</div>
+
+          <div class="scoreboard">
+            <div class="team-block">
+              <div class="team-emoji">🔵</div>
+              <div class="team-abbr">MUMBAI INDIANS</div>
+              <div class="team-score" id="miScore">95/3</div>
+              <div class="team-overs" id="miOvers">14.2 overs</div>
+            </div>
+            <div class="score-vs">vs</div>
+            <div class="team-block">
+              <div class="team-emoji">🟡</div>
+              <div class="team-abbr">CHENNAI SUPER KINGS</div>
+              <div class="team-score">178/6</div>
+              <div class="team-overs">20 overs (DONE)</div>
+            </div>
+          </div>
+
+          <div class="match-status-bar">
+            <div class="match-stat">
+              <span class="match-stat-label">RRR</span>
+              <span class="match-stat-value" id="rrr">16.85</span>
+            </div>
+            <div class="match-stat">
+              <span class="match-stat-label">CRR</span>
+              <span class="match-stat-value" id="crr">6.63</span>
+            </div>
+            <div class="match-stat">
+              <span class="match-stat-label">Need</span>
+              <span class="match-stat-value" id="need">84 off 34</span>
+            </div>
+            <div class="match-stat">
+              <span class="match-stat-label">Last 6 Balls</span>
+              <span class="match-stat-value" id="lastBalls">W · 1 · 4 · 2 · 0 · 6</span>
+            </div>
+            <div class="match-stat" style="margin-left:auto">
+              <span class="match-stat-label">Batting</span>
+              <span class="match-stat-value">Rohit 48*, Hardik 21*</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Stats Row -->
+      <div class="stats-grid stagger mb-20" style="grid-template-columns:repeat(4,1fr)">
+        <div class="stat-card" style="--accent:#4F46E5">
+          <div class="stat-card-header"><div class="stat-card-icon" style="background:#EEF2FF;color:var(--primary);"><span class="material-symbols-outlined">sports_cricket</span></div><span class="stat-card-trend trend-neutral">Batting</span></div>
+          <div class="stat-card-value" id="statRuns">95</div>
+          <div class="stat-card-label">MI Runs</div>
+        </div>
+        <div class="stat-card" style="--accent:#EF4444">
+          <div class="stat-card-header"><div class="stat-card-icon" style="background:#FEE2E2;color:var(--danger);"><span class="material-symbols-outlined">my_location</span></div><span class="stat-card-trend trend-down">Wickets</span></div>
+          <div class="stat-card-value">3</div>
+          <div class="stat-card-label">Wickets Fallen</div>
+        </div>
+        <div class="stat-card" style="--accent:#10B981">
+          <div class="stat-card-header"><div class="stat-card-icon" style="background:#D1FAE5;color:var(--success);"><span class="material-symbols-outlined">filter_4</span></div><span class="stat-card-trend trend-up">Last ball</span></div>
+          <div class="stat-card-value" id="statFours">8</div>
+          <div class="stat-card-label">Fours Hit</div>
+        </div>
+        <div class="stat-card" style="--accent:#F59E0B">
+          <div class="stat-card-header"><div class="stat-card-icon" style="background:#FEF3C7;color:var(--secondary);"><span class="material-symbols-outlined">filter_6</span></div><span class="stat-card-trend trend-up">Big hit!</span></div>
+          <div class="stat-card-value" id="statSixes">4</div>
+          <div class="stat-card-label">Sixes Hit</div>
+        </div>
+      </div>
+
+      <div class="content-grid grid-2-1">
+
+        <!-- Left: Timeline Feed -->
+        <div class="flex flex-col gap-20">
+
+          <!-- Live Feed Controls -->
+          <div class="card animate-fade-up">
+            <div class="card-body" style="padding:12px 20px; display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+              <div class="filter-group" id="feedFilters">
+                <button class="filter-tag active" onclick="EventUpdates.filterFeed('all', this)">All</button>
+                <button class="filter-tag" onclick="EventUpdates.filterFeed('match', this)"><span class="material-symbols-outlined" style="font-size:16px;vertical-align:text-bottom;">sports_cricket</span> Match</button>
+                <button class="filter-tag" onclick="EventUpdates.filterFeed('stadium', this)"><span class="material-symbols-outlined" style="font-size:16px;vertical-align:text-bottom;">stadium</span> Stadium</button>
+                <button class="filter-tag" onclick="EventUpdates.filterFeed('alert', this)"><span class="material-symbols-outlined" style="font-size:16px;vertical-align:text-bottom;">warning</span> Alerts</button>
+              </div>
+              <span style="margin-left:auto; font-size:0.74rem; color:var(--text-muted); display:flex; align-items:center; gap:4px;">
+                <span class="spinning" style="font-size:1rem; display:flex;"><span class="material-symbols-outlined">refresh</span></span> Live updating
+              </span>
+            </div>
+          </div>
+
+          <!-- Timeline -->
+          <div class="card animate-fade-up">
+            <div class="card-header">
+              <div class="card-title" style="display:flex;align-items:center;gap:6px;"><span class="material-symbols-outlined">list_alt</span> Live Event Timeline</div>
+              <span class="badge badge-primary" id="feedCount">12 events</span>
+            </div>
+            <div class="card-body" style="padding-top:12px; max-height:520px; overflow-y:auto">
+              <div class="timeline" id="timeline">
+                <!-- JS renders -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Emergency Alert Panel -->
+          <div class="card animate-fade-up" style="border-color:var(--danger)">
+            <div class="card-header">
+              <div class="card-title" style="color:var(--danger)">🚨 Emergency Notices</div>
+              <span class="badge badge-danger">1 Active</span>
+            </div>
+            <div class="card-body">
+              <div class="alert alert-danger mb-8 pulse-alert">
+                <span class="alert-icon"><span class="material-symbols-outlined">warning</span></span>
+                <div>
+                  <strong>Gate D — Crowd Surge Detected</strong><br/>
+                  <span style="font-size:0.8rem">If you are near Gate D, please move to Gate E or F. Additional staff have been deployed. Stay calm and follow instructions.</span>
+                </div>
+              </div>
+              <div class="alert alert-warning">
+                <span class="alert-icon"><span class="material-symbols-outlined">wc</span></span>
+                <div><strong>Washroom West Block</strong> — Near capacity<br/><span style="font-size:0.8rem">Please use North or East blocks. Signs are visible from all concourses.</span></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right: AI Chat + Quick Info -->
+        <div class="flex flex-col gap-20">
+
+          <!-- AI Q&A -->
+          <div class="card animate-fade-up" style="border-color:var(--purple-200, #C4B5FD)">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🤖 AI Stadium Assistant</div>
+                <div class="card-subtitle">Powered by Gemini</div>
+              </div>
+              <span class="badge badge-purple">Gemini AI</span>
+            </div>
+            <div class="chat-box">
+              <div class="chat-messages" id="chatMessages">
+                <div class="chat-msg bot">Hi! I'm your AI stadium assistant. Ask me anything — match stats, navigation, food queues, or emergency info!</div>
+                <div class="chat-msg bot">Try: <strong>"What's the current RRR?"</strong> or <strong>"Where's the nearest washroom?"</strong></div>
+              </div>
+              <div class="chat-input-row">
+                <input class="chat-input" id="chatInput" type="text" placeholder="Ask anything about the match or stadium…" onkeydown="if(event.key==='Enter') EventUpdates.sendChat()" />
+                <button class="btn btn-primary btn-sm" onclick="EventUpdates.sendChat()">Send</button>
+              </div>
+            </div>
+            <!-- Quick questions -->
+            <div class="card-footer" style="display:flex; gap:6px; flex-wrap:wrap; padding:10px 14px">
+              <button class="filter-tag" style="font-size:0.72rem" onclick="EventUpdates.quickAsk('What is the current RRR?')">RRR?</button>
+              <button class="filter-tag" style="font-size:0.72rem" onclick="EventUpdates.quickAsk('Nearest washroom?')">Washroom</button>
+              <button class="filter-tag" style="font-size:0.72rem" onclick="EventUpdates.quickAsk('Best food stall right now?')">Food</button>
+              <button class="filter-tag" style="font-size:0.72rem" onclick="EventUpdates.quickAsk('Which gate has least crowd?')">Gate</button>
+            </div>
+          </div>
+
+          <!-- Weather & Schedule -->
+          <div class="card animate-fade-up">
+            <div class="card-header"><div class="card-title" style="display:flex;align-items:center;gap:6px;"><span class="material-symbols-outlined">calendar_month</span> Event Schedule</div></div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:8px">
+              <div class="activity-item">
+                <div class="activity-icon" style="background:#EEF2FF;color:var(--primary);"><span class="material-symbols-outlined" style="font-size:18px;">sports_cricket</span></div>
+                <div class="activity-text"><strong>1st Innings:</strong> CSK 178/6 (20 ov)</div>
+                <span class="badge badge-success" style="margin-left:auto">Done</span>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon" style="background:#FEF3C7;color:var(--secondary);"><span class="material-symbols-outlined" style="font-size:18px;">pause</span></div>
+                <div class="activity-text"><strong>Innings Break:</strong> 20 minutes</div>
+                <span class="badge badge-neutral" style="margin-left:auto">Past</span>
+              </div>
+              <div class="activity-item" style="background:var(--primary-light); padding:8px; border-radius:var(--radius); border:1px solid var(--primary-100)">
+                <div class="activity-icon" style="background:var(--primary); color:white; border-radius:var(--radius-sm)"><span class="material-symbols-outlined" style="font-size:18px;">play_arrow</span></div>
+                <div class="activity-text"><strong style="color:var(--primary)">2nd Innings:</strong> MI Chasing 179</div>
+                <span class="badge badge-primary" style="margin-left:auto">LIVE</span>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon" style="background:#D1FAE5;color:var(--success);"><span class="material-symbols-outlined" style="font-size:18px;">emoji_events</span></div>
+                <div class="activity-text"><strong>Prize Ceremony:</strong> Post match</div>
+                <span class="badge badge-neutral" style="margin-left:auto">~23:00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Batting card -->
+          <div class="card animate-fade-up">
+            <div class="card-header"><div class="card-title">🏏 Current Batters</div></div>
+            <div class="card-body">
+              <div class="table-wrapper" style="border:none">
+                <table>
+                  <thead><tr>
+                    <th>Batter</th><th>Runs</th><th>Balls</th><th>SR</th>
+                  </tr></thead>
+                  <tbody>
+                    <tr><td><strong>R Sharma *</strong></td><td id="rohitRuns">48</td><td>32</td><td style="color:var(--success); font-weight:700">150.0</td></tr>
+                    <tr><td><strong>H Pandya *</strong></td><td id="hardikRuns">21</td><td>14</td><td style="color:var(--success); font-weight:700">150.0</td></tr>
+                    <tr><td style="color:var(--text-muted)">I Kishan</td><td>18</td><td>12</td><td>150.0</td></tr>
+                    <tr><td style="color:var(--text-muted)">T Stubbs</td><td>6</td><td>6</td><td>100.0</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/main.js"></script>
+<script src="js/event-updates.js"></script>
+<script>SS.init('liveClock');</script>
+</body>
+</html>
